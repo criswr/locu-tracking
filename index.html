@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es-CL">
 
 <head>
   <!-- Google tag (gtag.js) -->
@@ -14,69 +14,122 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>LOCU</title>
-  <meta name="description" content="LOCU.">
-  <meta name="theme-color" content="#060608">
-  <meta name="color-scheme" content="dark">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMDYwNjA4Ii8+PGcgc3Ryb2tlPSIjMDBGMEZGIiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSI+PHBhdGggZD0iTTQgMTAgVjQgSDEwIi8+PHBhdGggZD0iTTIyIDQgSDI4IFYxMCIvPjxwYXRoIGQ9Ik0yOCAyMiBWMjggSDIyIi8+PHBhdGggZD0iTTEwIDI4IEg0IFYyMiIvPjwvZz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIyLjYiIGZpbGw9IiMwMEYwRkYiLz48L3N2Zz4=">
+  <title>Locu | Estudio de software en Santiago de Chile</title>
+  <meta name="description" content="Locu es un estudio de software en Santiago de Chile. Creamos aplicaciones móviles, plataformas web y juegos.">
+  <meta name="theme-color" content="#fafcfd">
+  <link rel="canonical" href="https://locu.cl/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://locu.cl/">
+  <meta property="og:title" content="Locu, estudio de software">
+  <meta property="og:description" content="Aplicaciones móviles, plataformas web y juegos. Santiago de Chile.">
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMDYwNjA4Ii8+PGcgc3Ryb2tlPSIjMDBGMEZGIiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSI+PHBhdGggZD0iTTQgMTAgVjQgSDEwIi8+PHBhdGggZD0iTTIyIDQgSDI4IFYxMCIvPjxwYXRoIGQ9Ik0yOCAyMiBWMjggSDIyIi8+PHBhdGggZD0iTTEwIDI4IEg0IFYyMiIvPjwvZz48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIyLjYiIGZpbGw9IiMwMEYwRkYiLz48L3N2Zz4=">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Chakra+Petch:wght@700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap"
     rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <a class="skip" href="#servicios">Saltar la animación</a>
 
-  <canvas id="scene" aria-hidden="true"></canvas>
+  <header class="top">
+    <a class="logo" href="#inicio" aria-label="Locu, ir al inicio">LOCU</a>
+    <nav aria-label="Principal">
+      <a href="#metodo">Método</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
 
-  <div class="veil" aria-hidden="true"></div>
+  <main>
+    <section class="stage" id="inicio" aria-label="Presentación y método">
+      <span class="anchor" id="metodo"></span>
+      <div class="pin">
+        <canvas id="figure" aria-hidden="true"></canvas>
 
-  <h1 class="sr-only">LOCU</h1>
+        <div class="hero">
+          <h1>Estudio de software en Santiago de Chile.</h1>
+          <p>Creamos aplicaciones móviles, plataformas web y juegos.</p>
+        </div>
 
-  <div class="noscript-fallback" id="fallback-static">LOCU</div>
+        <p class="definition"><b>locus</b> En geometría, el conjunto de puntos que cumplen una misma condición.</p>
 
-  <div class="hud hud--tl">
-    <span class="hud__bracket" aria-hidden="true"></span>
-    <p class="hud__line">LOCU // GLITCHED BY DESIGN</p>
-    <p class="hud__line hud__line--status" id="hud-status">STATUS &mdash; LOCKED</p>
-  </div>
+        <article class="step" data-step="1">
+          <h2>Entender</h2>
+          <p>Todo parte de un punto: el problema. Antes de proponer algo, conversamos con quienes lo viven y dejamos por escrito qué hay que resolver.</p>
+          <p class="readout"><span>Círculo. Todos los puntos, a la misma distancia del centro.</span> <output data-readout="1" aria-hidden="true">d = r</output></p>
+        </article>
+        <article class="step" data-step="2">
+          <h2>Diseñar</h2>
+          <p>Un producto tiene dos focos: quien lo usa y quien lo opera. Diseñamos para ambos y probamos con prototipos antes de programar.</p>
+          <p class="readout"><span>Elipse. La suma de las distancias no cambia.</span> <output data-readout="2" aria-hidden="true">d₁ + d₂</output></p>
+        </article>
+        <article class="step" data-step="3">
+          <h2>Construir</h2>
+          <p>Avanzamos entre un objetivo y una fecha, sin alejarnos de ninguno. Cada entrega se puede abrir, usar y comentar.</p>
+          <p class="readout"><span>Parábola. A igual distancia de un punto y de una recta.</span> <output data-readout="3" aria-hidden="true">d₁ = d₂</output></p>
+        </article>
+        <article class="step" data-step="4">
+          <h2>Acompañar</h2>
+          <p>Publicar no es el final. Medimos cómo se usa, corregimos y volvemos a empezar.</p>
+          <p class="readout"><span>Lemniscata. El producto de las distancias no cambia.</span> <output data-readout="4" aria-hidden="true">d₁ × d₂</output></p>
+        </article>
+      </div>
+    </section>
 
-  <div class="hud hud--tr">
-    <span class="hud__bracket" aria-hidden="true"></span>
-    <p class="hud__line" id="hud-coords">X 0.000&nbsp;&nbsp;Y 0.000</p>
-  </div>
+    <section class="services" id="servicios">
+      <h2>Qué hacemos</h2>
+      <ul>
+        <li><h3>Aplicaciones móviles</h3><p>Para iPhone y Android, desde el primer prototipo hasta su publicación en las tiendas.</p></li>
+        <li><h3>Plataformas web</h3><p>Sitios, sistemas internos y servicios que se conectan con lo que tu empresa ya usa.</p></li>
+        <li><h3>Juegos</h3><p>Experiencias interactivas propias y por encargo, para móvil y navegador.</p></li>
+      </ul>
+    </section>
 
-  <div class="hud hud--bl">
-    <span class="hud__bracket" aria-hidden="true"></span>
-    <p class="hud__line">SIGNAL &mdash; STRONG</p>
-  </div>
+    <section class="lab" id="proyectos">
+      <div class="lab__intro">
+        <h2>Proyectos</h2>
+        <p>Pronto mostraremos aquí nuestros primeros lanzamientos. Mientras tanto, puedes jugar con este experimento: mueve los dos focos y cambia la operación.</p>
+      </div>
+      <div class="field" id="field">
+        <canvas id="contours" aria-hidden="true"></canvas>
+        <button class="focus" id="f1" type="button" aria-label="Foco 1. Muévelo con las flechas del teclado">F₁</button>
+        <button class="focus" id="f2" type="button" aria-label="Foco 2. Muévelo con las flechas del teclado">F₂</button>
+      </div>
+      <div class="lab__bar">
+        <fieldset>
+          <legend class="sr-only">Operación entre las distancias</legend>
+          <label><input type="radio" name="op" value="sum" checked><span>Suma</span></label>
+          <label><input type="radio" name="op" value="diff"><span>Resta</span></label>
+          <label><input type="radio" name="op" value="prod"><span>Producto</span></label>
+          <label><input type="radio" name="op" value="ratio"><span>División</span></label>
+        </fieldset>
+        <output id="lab-readout"></output>
+      </div>
+    </section>
 
-  <div class="hud hud--br">
-    <span class="hud__bracket" aria-hidden="true"></span>
-    <a class="hud__line hud__link" href="https://support.locu.cl" target="_blank" rel="noopener">CONTACT</a>
-    <p class="hud__line" id="hud-year">LOCU &mdash; 2026</p>
-  </div>
+    <section class="contact" id="contacto">
+      <h2>Cuéntanos qué necesitas resolver.</h2>
+      <a class="mail" id="mail" href="https://support.locu.cl">Escríbenos por el formulario</a>
+    </section>
+  </main>
 
-  <noscript>
-    <div class="noscript-fallback">LOCU</div>
-  </noscript>
+  <footer class="footer">
+    <dl class="legal">
+      <div><dt>Razón social</dt><dd>Locus SpA</dd></div>
+      <div><dt>RUT</dt><dd>76.431.612-6</dd></div>
+      <div><dt>Oficina</dt><dd>Av. Nueva Providencia 1881, oficina 201<br>Providencia, Santiago, Chile</dd></div>
+      <div><dt>Enlaces</dt><dd><a href="https://support.locu.cl">Soporte</a><br><a href="privacidad.html">Privacidad</a></dd></div>
+    </dl>
+    <p class="copyright">© <span id="year">2026</span> Locus SpA</p>
+  </footer>
 
-  <script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"
-  }
-}
-</script>
-  <script type="module" src="main.js"></script>
+  <script src="main.js" defer></script>
 </body>
 
 </html>
