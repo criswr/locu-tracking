@@ -80,6 +80,9 @@ a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1p
 .hero h1, .step h2 { text-shadow: calc(var(--split, 0px) * -1) 0 var(--cyan), var(--split, 0px) 0 var(--magenta); }
 .js .definition { position: absolute; left: var(--gutter); bottom: clamp(24px, 4svh, 44px); margin: 0; }
 .js .step { position: absolute; left: var(--gutter); top: 50%; max-width: min(27rem, 34vw); margin: 0; opacity: 0; visibility: hidden; }
+/* Own layers: scrolling moves and fades them without repainting the canvas. */
+.js .hero, .js .definition, .js .step { will-change: transform, opacity; }
+.js .step { contain: layout; }
 
 /* ---- Services ----------------------------------------------------------- */
 .services { padding: clamp(90px, 13vw, 200px) var(--gutter); }

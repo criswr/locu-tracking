@@ -6,6 +6,9 @@
  * contours: level curves of d1 (op) d2 around two draggable foci.
  * Cyan/magenta separation and slice glitches are driven by scroll speed or
  * input, never by a timer.
+ *
+ * Phones: a frame must stay cheap. No blend modes, no reading the canvas back,
+ * no layout reads while scrolling, and DOM writes only when a value changes.
  */
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -18,20 +21,24 @@
 
   $('#year').textContent = new Date().getFullYear();
 
+  // Resizing a canvas wipes it, so only do it when its size really changed:
+  // Safari fires `resize` every time its toolbar slides in or out.
   const fit = (canvas) => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    return { w, h, dpr };
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    const changed = canvas.width !== pw || canvas.height !== ph;
+    if (changed) { canvas.width = pw; canvas.height = ph; }
+    return { w, h, dpr, changed };
   };
 
   /* ------------------------------------------------------------- figure */
 
-  const stage = $('.stage'), canvas = $('#figure'), ctx = canvas.getContext('2d');
+  const stage = $('.stage'), pin = $('.pin'), canvas = $('#figure'), ctx = canvas.getContext('2d');
   const hero = $('.hero'), definition = $('.definition');
   const steps = [...document.querySelectorAll('.step')];
   const readouts = [...document.querySelectorAll('[data-readout]')];
+  const heads = [$('.hero h1'), ...document.querySelectorAll('.step h2')];
 
   // Scroll progress at which each state is fully reached and starts to leave.
   const HOLDS = [[0, 0.05], [0.2, 0.3], [0.41, 0.52], [0.63, 0.74], [0.86, 1]];
@@ -42,8 +49,8 @@
   let target = 0, progress = 0, speed = 0;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
-  function measure() {
-    ({ w: W, h: H, dpr } = fit(canvas));
+  function measure(size) {
+    ({ w: W, h: H, dpr } = size);
     narrow = tall.matches;
     N = narrow ? 48 : 76;
     cx = narrow ? W / 2 : W * 0.68;
@@ -99,24 +106,41 @@
     return a.map((v, k) => lerp(v, b[k], e));
   }
 
-  function strokeSet(pts, color, ox, lineAlpha, dots) {
-    ctx.save();
-    ctx.translate(ox, 0);
-    ctx.strokeStyle = ctx.fillStyle = color;
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = lineAlpha;
-    ctx.beginPath();
-    for (const p of pts) { ctx.moveTo(p[2], p[3]); ctx.lineTo(p[0], p[1]); ctx.lineTo(p[4], p[5]); }
-    ctx.stroke();
-    ctx.globalAlpha = dots;
-    for (const p of pts) ctx.fillRect(p[0] - 2, p[1] - 2, 4, 4);
-    ctx.restore();
+  // The three plates (and the directrix) as paths, so slices can repeat them.
+  function paint(lines, dots, split, inkAlpha, directrix) {
+    for (const [color, ox, lineAlpha, dotAlpha] of [[CYAN, -2 - split, 0.6, 0.9], [MAGENTA, 2 + split, 0.4, 0.9], [INK, 0, inkAlpha, 1]]) {
+      ctx.translate(ox, 0);
+      ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = lineAlpha; ctx.stroke(lines);
+      ctx.globalAlpha = dotAlpha; ctx.fill(dots);
+      ctx.translate(-ox, 0);
+    }
+    if (directrix > 0) {
+      const y = cy + R * 0.98;
+      ctx.globalAlpha = directrix; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx - R * 1.4, y); ctx.lineTo(cx + R * 1.4, y); ctx.stroke();
+    }
+  }
+
+  const written = new Map(); // last value written to each element and property
+  function write(el, prop, value) {
+    let seen = written.get(el);
+    if (!seen) written.set(el, seen = {});
+    if (seen[prop] === value) return;
+    seen[prop] = value;
+    if (prop === 'text') el.textContent = value; else el.style.setProperty(prop, value);
   }
 
   function draw() {
     const [i, t] = locate(progress);
     const weight = (k) => (k === i ? 1 - smooth(0, 0.6, t) : k === i + 1 ? smooth(0.5, 1, t) : 0);
-    const pts = Array.from({ length: N }, (_, k) => sample((k + 0.5) / N, i, t));
+    const lines = new Path2D(), dots = new Path2D();
+    for (let k = 0; k < N; k++) {
+      const p = sample((k + 0.5) / N, i, t);
+      lines.moveTo(p[2], p[3]); lines.lineTo(p[0], p[1]); lines.lineTo(p[4], p[5]);
+      dots.rect(p[0] - 2, p[1] - 2, 4, 4);
+    }
     const split = clamp(Math.abs(speed) * 1500, 0, narrow ? 12 : 26) * Math.sign(speed || 1);
     const heroW = weight(0);
 
@@ -124,39 +148,27 @@
     ctx.clearRect(0, 0, W, H);
 
     // At rest a hairline of misregistration stays; scrolling pulls the plates apart.
-    ctx.globalCompositeOperation = 'multiply';
-    strokeSet(pts, CYAN, -2 - split, 0.6, 0.9);
-    strokeSet(pts, MAGENTA, 2 + split, 0.4, 0.9);
-    ctx.globalCompositeOperation = 'source-over';
-    strokeSet(pts, INK, 0, lerp(0.22, 0.28, heroW), 1);
-    stage.style.setProperty('--split', `${(split * 0.35).toFixed(2)}px`);
+    const inkAlpha = lerp(0.22, 0.28, heroW);
+    paint(lines, dots, split, inkAlpha, weight(3));
 
-    // Directrix
-    if (weight(3) > 0) {
-      const y = cy + R * 0.98;
-      ctx.globalAlpha = weight(3); ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(cx - R * 1.4, y); ctx.lineTo(cx + R * 1.4, y); ctx.stroke();
-    }
-
-    // Slice glitch, only while the plates are apart.
+    // Slice glitch, only while the plates are apart. Each band is cleared and
+    // redrawn shifted; copying the canvas onto itself is far slower on phones.
     const force = clamp((Math.abs(split) - 5) / 20);
     if (force > 0) {
       const step = Math.floor(progress * 260);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalAlpha = 1;
       for (let s = 0; s < 6; s++) {
         const r1 = Math.abs(Math.sin((step + s * 17) * 12.9898) * 43758.5453) % 1;
         const r2 = Math.abs(Math.sin((step + s * 31) * 78.233) * 12543.123) % 1;
-        const y = Math.floor(r1 * canvas.height), h = Math.max(2, Math.floor((4 + r2 * 34) * dpr));
-        const off = Math.round((r2 - 0.5) * 120 * force * dpr);
-        if (y + h > canvas.height || !off) continue;
+        const y = Math.floor(r1 * H), h = Math.max(2, Math.floor(4 + r2 * 34));
+        const off = Math.round((r2 - 0.5) * 120 * force);
+        if (y + h > H || !off) continue;
         ctx.save();
-        ctx.beginPath(); ctx.rect(0, y, canvas.width, h); ctx.clip();
-        ctx.globalCompositeOperation = 'copy';
-        ctx.drawImage(canvas, off, 0);
+        ctx.beginPath(); ctx.rect(0, y, W, h); ctx.clip();
+        ctx.clearRect(0, y, W, h);
+        ctx.translate(off, 0);
+        paint(lines, dots, split, inkAlpha, weight(3));
         ctx.restore();
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     // Tracked point: one pair of strings, measured live.
@@ -178,16 +190,22 @@
 
     const e1 = Math.hypot(q[0] - q[2], q[1] - q[3]), e2 = Math.hypot(q[0] - q[4], q[1] - q[5]);
     const d1 = Math.round(e1), d2 = Math.round(e1 + e2) - d1;
-    readouts[0].textContent = `d = ${d1}`;
-    readouts[1].textContent = `${d1} + ${d2} = ${d1 + d2}`;
-    readouts[2].textContent = `${d1} = ${Math.round(e2)}`;
-    readouts[3].textContent = `${d1} × ${d2} ≈ ${Math.round((e1 * e2) / 100) * 100}`;
+    const measures = [`d = ${d1}`, `${d1} + ${d2} = ${d1 + d2}`, `${d1} = ${Math.round(e2)}`,
+      `${d1} × ${d2} ≈ ${Math.round((e1 * e2) / 100) * 100}`];
+
+    // Whole pixels on phones: each new value repaints the heading.
+    const pull = narrow ? Math.round(split * 0.35) : Math.round(split * 0.7) / 2;
+    heads.forEach((el, k) => {
+      if (weight(k) < 0.01) return;
+      write(el, '--split', `${pull}px`);
+      if (k) write(readouts[k - 1], 'text', measures[k - 1]);
+    });
 
     // Copy follows the same holds as the figure.
     const show = (el, w, y) => {
-      el.style.opacity = w;
-      el.style.visibility = w < 0.01 ? 'hidden' : 'visible';
-      el.style.transform = `translateY(${y})`;
+      write(el, 'opacity', `${w}`);
+      write(el, 'visibility', w < 0.01 ? 'hidden' : 'visible');
+      write(el, 'transform', `translateY(${y})`);
     };
     show(hero, heroW, `${-(1 - heroW) * 24}px`);
     show(definition, heroW, '0px');
@@ -197,28 +215,46 @@
     });
   }
 
+  // Page positions, measured on resize so that scrolling never forces a layout.
+  const top = $('.top'), lab = $('.lab');
+  const page = { start: 0, range: 1, dark: 0 };
+  function locatePage() {
+    page.start = stage.getBoundingClientRect().top + scrollY;
+    page.range = Math.max(1, stage.offsetHeight - pin.offsetHeight);
+    page.dark = lab.getBoundingClientRect().top + scrollY - top.offsetHeight / 2;
+  }
   function readScroll() {
-    target = clamp(-stage.getBoundingClientRect().top / (stage.offsetHeight - innerHeight));
+    const y = scrollY;
+    target = clamp((y - page.start) / page.range);
+    top.classList.toggle('top--dark', y > page.dark);
   }
 
-  let running = false;
-  function tick() {
+  // Easing runs on elapsed time, so a slow or a 120 Hz screen feels the same.
+  // Touch scrolling already has inertia: follow it closely.
+  const FOLLOW = matchMedia('(pointer: coarse)').matches ? 60 : 110; // ms
+  const ease = (dt, ms) => 1 - Math.exp(-dt / ms);
+  let running = false, stale = true, last = 0;
+  function tick(now) {
+    const dt = last ? clamp(now - last, 1, 64) : 16.7;
+    last = now;
+    readScroll();
     const before = progress;
-    progress = still ? target : lerp(progress, target, 0.14);
+    progress = still ? target : lerp(progress, target, ease(dt, FOLLOW));
     if (Math.abs(target - progress) < 0.00005) progress = target;
-    speed = still ? 0 : lerp(speed, progress - before, 0.3);
+    const wasFast = speed;
+    speed = still ? 0 : lerp(speed, ((progress - before) * 16.7) / dt, ease(dt, 47));
     if (Math.abs(speed) < 0.00002) speed = 0;
-    pointer.x = lerp(pointer.x, pointer.tx, 0.07);
-    pointer.y = lerp(pointer.y, pointer.ty, 0.07);
-    draw();
-    const moving = progress !== target || speed || Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.001;
-    if (moving) requestAnimationFrame(tick); else running = false;
+    const drift = Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.001;
+    if (drift) {
+      pointer.x = lerp(pointer.x, pointer.tx, ease(dt, 230));
+      pointer.y = lerp(pointer.y, pointer.ty, ease(dt, 230));
+    }
+    if (stale || drift || progress !== before || speed !== wasFast) { stale = false; draw(); }
+    if (progress !== target || speed || drift) requestAnimationFrame(tick); else { running = false; last = 0; }
   }
   const wake = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
 
-  const top = $('.top'), lab = $('.lab');
-  const tint = () => top.classList.toggle('top--dark', lab.getBoundingClientRect().top < top.offsetHeight / 2);
-  addEventListener('scroll', () => { readScroll(); tint(); wake(); }, { passive: true });
+  addEventListener('scroll', wake, { passive: true });
   if (!still && matchMedia('(hover: hover)').matches) {
     addEventListener('pointermove', (e) => {
       if (progress > 0.25) return;
@@ -337,15 +373,15 @@
   /* ------------------------------------------------------------- set-up */
 
   function resize() {
-    measure();
-    ({ w: mw, h: mh, dpr: mdpr } = fit(map));
-    readScroll();
-    tint();
-    redraw();
+    const figure = fit(canvas), chart = fit(map);
+    locatePage();
+    if (figure.changed || !W) { measure(figure); stale = true; }
+    if (chart.changed || !mw) { ({ w: mw, h: mh, dpr: mdpr } = chart); redraw(); }
     wake();
   }
   new ResizeObserver(resize).observe(document.documentElement);
   addEventListener('resize', resize);
   resize();
+  readScroll();
   progress = target;
 })();
