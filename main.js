@@ -52,7 +52,7 @@
   function measure(size) {
     ({ w: W, h: H, dpr } = size);
     narrow = tall.matches;
-    N = narrow ? 48 : 76;
+    N = Math.min(W, H) < 500 ? 24 : narrow ? 48 : 76; // phones, either way up: fewer lines
     cx = narrow ? W / 2 : W * 0.68;
     cy = narrow ? H * 0.31 : H * 0.51;
     R = narrow ? Math.min(W * 0.36, H * 0.19) : Math.min(W * 0.21, H * 0.34);
